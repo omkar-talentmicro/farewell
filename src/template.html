@@ -191,17 +191,18 @@ const SENDER = {
   headline: 'A journey made special by people.',
   sub: 'As I come to the end of this chapter, I realise that what makes a workplace memorable isn\'t just the projects we build, the code we write, or the deadlines we meet. It\'s the people we meet, the lessons we learn, the laughter we share, and the memories we create along the way.',
 
-  // from the GitHub profile: 481 contributions in 2025 + 1,208 in 2026; 13 repositories contributed to
+  // from the GitHub profile (omkar-talentmicro) as of 9 Dec 2026: 481 contributions in 2025 + 1,486 in 2026;
+  // each year lists 3 named + 10 other repositories contributed to, so at least 13 overall
   stats: [
     { value: DAYS, label: 'days — two years, to the day' },
-    { value: 1689, label: 'contributions on GitHub' },
-    { value: 13, label: 'repositories touched' },
+    { value: 481 + 1486, label: 'contributions on GitHub' },
+    { value: 13, suffix: '+', label: 'repositories touched' },
     { value: 1, label: 'team I will never forget' }
   ],
 
   termTitle: 'Some things are easier to say in a terminal.',
   terminal: [
-    { cmd: `git shortlog -sn --since="${JOINED}" --until="${LAST_DAY}" | head -1`, out: ['  1689  Omkar Dandavate'] },
+    { cmd: 'echo $((481 + 1486))   # GitHub contributions, 2025 + 2026', out: ['1967'] },
     { cmd: 'git commit -m "farewell: thank you, TalentMicro"', out: ['[main a7f3c21] farewell: thank you, TalentMicro', ` ${DAYS} days changed, countless lessons added, 0 regrets deleted`] },
     { cmd: 'git push origin life/next-chapter', out: ['Everything up to date. See you on the other side.'] }
   ],
@@ -234,7 +235,7 @@ const SENDER = {
 const PEOPLE = [
   // Frontend
   { team: 'Frontend', name: 'Shashikant', title: 'The Rajasthan Connection', message: `Shashikant, it was a pleasure working alongside you! Your dedication and contribution as a frontend developer have made a difference to the team. Keep growing, keep building, and never stop chasing bigger opportunities.` },
-  { team: 'Frontend', name: 'Harish', title: 'The Growth Story', message: `Harish, from joining as an intern to becoming an experienced developer, your growth is something to be proud of. Keep that learning attitude alive, trust your skills, and continue reaching new heights.` },
+  { team: 'Frontend', name: 'Harish', title: 'The Experienced Intern', message: `Harish, from joining as an intern to becoming an experienced developer, your growth is something to be proud of. Keep that learning attitude alive, trust your skills, and continue reaching new heights.` },
   { team: 'Frontend', name: 'Nilesh', title: 'The Rising Star', message: `Nilesh, every journey begins with a learning phase, and yours is just getting started. Keep experimenting, keep improving, and turn every challenge into an opportunity. All the best for the journey ahead!` },
   { team: 'Frontend', name: 'Tejaswini', title: 'The Mentor', message: `Tejaswini, thank you for being such a wonderful senior and mentor throughout my frontend journey. Your guidance, support, and experience have taught me more than just technology. Truly grateful for everything!` },
   { team: 'Frontend', name: 'Tasmin', title: 'The Fresh Perspective', message: `Tasmin, though our journey of working together has just begun, I'm glad we got the opportunity to connect. Keep bringing your experience, fresh perspectives, and energy to the team. Wishing you great success!` },
@@ -258,7 +259,7 @@ const PEOPLE = [
   { team: 'Delivery', name: 'Umamaheshwari', title: 'The Delivery Legend', message: `Umamaheshwari, a true legend of the Delivery team! Working with you has always been a wonderful experience, especially the way you handle requirements and timelines with such kindness and understanding. Your approach makes collaboration so much easier. Truly appreciate working with you!` },
   { team: 'Delivery', name: 'Nikhil Anand', title: 'The Assertive Gentleman', message: `Nikhil, the cool guy from the North with an equally strong and assertive personality! Your confidence and straightforward approach bring a different energy to the team. Keep that confidence and continue making things happen!` },
   // International Collaborations
-  { team: 'International', name: 'Karthik', title: 'The AI Inspiration', message: `Karthik, it's been an incredible journey working with you! Our work on LLMs and Resume Search was definitely one of the turning points, and collaborating on AI Reports under your mentorship has been a truly inspiring experience. I've learned a lot from your approach, vision, and technical expertise. Thank you for the guidance and inspiration!` },
+  { team: 'US', name: 'Karthik', title: 'The AI Inspiration', message: `Karthik, it's been an incredible journey working with you! Our work on LLMs and Resume Search was definitely one of the turning points, and collaborating on AI Reports under your mentorship has been a truly inspiring experience. I've learned a lot from your approach, vision, and technical expertise. Thank you for the guidance and inspiration!` },
   { team: 'International', name: 'Ahmar', title: 'The Fast Learner', message: `Ahmar, joining after me but quickly becoming someone I really enjoyed collaborating with! Your ability to learn fast and take ownership was impressive. From migrating and developing the entire Payroll module to implementing dynamic solutions and server-side asynchronous jobs, it was an amazing technical journey together. Keep pushing boundaries!` },
   // Seniors & Mentors
   { team: 'Seniors & Mentors', name: 'Sampat Sir', title: 'THE GOAT 🐐', message: `Dear Sampat Sir, I started my professional journey under your guidance, quite literally from zero. Thank you for every effort, every opportunity, every lesson, and for bringing out the potential in me that I didn't even know I had. Whatever I have learned and achieved during this journey carries a part of your guidance. Truly grateful for everything, Sir. You will always be THE GOAT!` },

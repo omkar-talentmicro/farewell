@@ -209,17 +209,18 @@ const SENDER = {
   headline: 'A journey made special by people.',
   sub: 'As I come to the end of this chapter, I realise that what makes a workplace memorable isn\'t just the projects we build, the code we write, or the deadlines we meet. It\'s the people we meet, the lessons we learn, the laughter we share, and the memories we create along the way.',
 
-  // from the GitHub profile: 481 contributions in 2025 + 1,208 in 2026; 13 repositories contributed to
+  // from the GitHub profile (omkar-talentmicro) as of 9 Dec 2026: 481 contributions in 2025 + 1,486 in 2026;
+  // each year lists 3 named + 10 other repositories contributed to, so at least 13 overall
   stats: [
     { value: DAYS, label: 'days — two years, to the day' },
-    { value: 1689, label: 'contributions on GitHub' },
-    { value: 13, label: 'repositories touched' },
+    { value: 481 + 1486, label: 'contributions on GitHub' },
+    { value: 13, suffix: '+', label: 'repositories touched' },
     { value: 1, label: 'team I will never forget' }
   ],
 
   termTitle: 'Some things are easier to say in a terminal.',
   terminal: [
-    { cmd: `git shortlog -sn --since="${JOINED}" --until="${LAST_DAY}" | head -1`, out: ['  1689  Omkar Dandavate'] },
+    { cmd: 'echo $((481 + 1486))   # GitHub contributions, 2025 + 2026', out: ['1967'] },
     { cmd: 'git commit -m "farewell: thank you, TalentMicro"', out: ['[main a7f3c21] farewell: thank you, TalentMicro', ` ${DAYS} days changed, countless lessons added, 0 regrets deleted`] },
     { cmd: 'git push origin life/next-chapter', out: ['Everything up to date. See you on the other side.'] }
   ],
