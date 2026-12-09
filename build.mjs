@@ -36,11 +36,20 @@ const sprite = readdirSync(iconDir).filter(f => f.endsWith('.svg')).map(f => {
   return `<symbol id="i-${basename(f, '.svg')}" viewBox="0 0 24 24">${inner}</symbol>`;
 }).join('');
 
-// 4. logo.png -> tab icon (inlined once; the header logo reuses the same data URI at runtime)
+// 4. logo.png -> round tab icon: an SVG that crops to the glowing disc and clips it to a circle
+//    (inlined once; the header logo reuses the same data URI at runtime)
 const logoPath = join(here, 'logo.png');
-const favicon = existsSync(logoPath)
-  ? `<link rel="icon" type="image/png" href="data:image/png;base64,${readFileSync(logoPath).toString('base64')}" />`
-  : '';
+const LOGO_CROP = { cx: 209, cy: 207, r: 90 };       // the disc inside the 400x400 logo.png
+let favicon = '';
+if (existsSync(logoPath)) {
+  const { cx, cy, r } = LOGO_CROP, png = readFileSync(logoPath).toString('base64');
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='${cx - r} ${cy - r} ${r * 2} ${r * 2}'>`
+    + `<clipPath id='c'><circle cx='${cx}' cy='${cy}' r='${r}'/></clipPath>`
+    + `<image width='400' height='400' clip-path='url(#c)' href='data:image/png;base64,${png}'/></svg>`;
+  // URL-escape only what a data: URL needs, so the PNG's base64 is not encoded a second time
+  const esc = svg.replace(/%/g, '%25').replace(/#/g, '%23').replace(/</g, '%3C').replace(/>/g, '%3E');
+  favicon = `<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,${esc}" />`;
+}
 
 const html = tpl
   .replace('<!--__FAVICON__-->', () => favicon)
