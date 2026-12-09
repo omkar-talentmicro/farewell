@@ -4,6 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Signing off</title>
+<!--__FAVICON__-->
 <style>/*__CSS__*/</style>
 <style>
   /* ========== THEME TOKENS (edit colours here) ========== */
@@ -42,7 +43,10 @@
 <!-- header -->
 <div id="progress" class="fixed top-0 left-0 right-0 h-px z-50 origin-left bg-accent" style="transform:scaleX(0)"></div>
 <header class="fixed inset-x-0 top-0 z-40 flex items-center justify-between px-5 sm:px-8 py-5 text-[11px] uppercase tracking-[.2em] text-muted">
-  <span id="hdr-label"></span>
+  <a href="#" id="hdr-home" class="inline-flex items-center gap-3 hover:text-ink transition-colors" aria-label="Back to the top">
+    <img id="logo" alt="" class="hidden w-8 h-8 rounded-full object-cover ring-1 ring-ink/10 shadow-sm" />
+    <span id="hdr-label"></span>
+  </a>
   <button id="music" class="group inline-flex items-center gap-3 hover:text-ink transition-colors" aria-pressed="false">
     <span class="flex items-end gap-[2px] h-3" aria-hidden="true">
       <i class="block w-[2px] h-full bg-current origin-bottom scale-y-[.25] group-[.playing]:animate-eq"></i>
@@ -311,6 +315,10 @@ const esc = (t) => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': 
 
 /* ---------- static text ---------- */
 $('hdr-label').textContent = `${SENDER.label} · ${SENDER.company}`;
+/* header logo: the same image the build inlined as the tab icon (logo.png) */
+const favLink = document.querySelector('link[rel="icon"]');
+if (favLink) { $('logo').src = favLink.href; $('logo').classList.remove('hidden'); }
+$('hdr-home').onclick = (e) => { e.preventDefault(); scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' }); };
 $('eyebrow').textContent = `${SENDER.label} · ${SENDER.dates}`;
 $('sub').textContent = SENDER.sub;
 $('term-title').textContent = SENDER.termTitle;

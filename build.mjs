@@ -36,7 +36,14 @@ const sprite = readdirSync(iconDir).filter(f => f.endsWith('.svg')).map(f => {
   return `<symbol id="i-${basename(f, '.svg')}" viewBox="0 0 24 24">${inner}</symbol>`;
 }).join('');
 
+// 4. logo.png -> tab icon (inlined once; the header logo reuses the same data URI at runtime)
+const logoPath = join(here, 'logo.png');
+const favicon = existsSync(logoPath)
+  ? `<link rel="icon" type="image/png" href="data:image/png;base64,${readFileSync(logoPath).toString('base64')}" />`
+  : '';
+
 const html = tpl
+  .replace('<!--__FAVICON__-->', () => favicon)
   .replace('/*__CSS__*/', () => css)
   .replace('/*__PHOTOS__*/{}', () => JSON.stringify(photos))
   .replace('<!--__ICONS__-->', () => sprite);
