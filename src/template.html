@@ -58,6 +58,23 @@
 </header>
 <audio id="bgm" src="music/sadness-and-sorrow.mp3" loop preload="auto" hidden></audio>
 
+<!-- welcome: the visitor's first click is what lets the browser play the music -->
+<div id="welcome" role="dialog" aria-modal="true" aria-labelledby="w-title" class="fixed inset-0 z-[80] grid place-items-center overflow-y-auto bg-ink text-paper px-6 py-10 transition-opacity duration-700">
+  <div class="w-full max-w-md text-center">
+    <img id="w-logo" alt="" class="hidden mx-auto w-20 h-20 rounded-full object-cover ring-1 ring-paper/20 shadow-2xl animate-floaty" />
+    <p id="w-eyebrow" class="mt-8 text-[11px] uppercase tracking-[.25em] text-paper/45"></p>
+    <h2 id="w-title" class="mt-4 font-serif text-4xl sm:text-5xl leading-tight"></h2>
+    <p id="w-line" class="mt-5 text-paper/70 leading-relaxed"></p>
+    <button id="w-go" class="mt-9 inline-flex items-center gap-3 rounded-full bg-paper text-ink px-7 py-3.5 font-medium shadow-xl shadow-black/30 hover:bg-accent hover:text-paper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-4 focus-visible:ring-offset-ink transition-colors">
+      Press play on the memories <span aria-hidden="true">&#9834;</span>
+    </button>
+    <div class="mt-5">
+      <button id="w-quiet" class="text-sm text-paper/50 underline underline-offset-4 decoration-paper/25 hover:text-paper transition-colors">Read quietly</button>
+    </div>
+    <p class="mt-10 inline-flex items-center gap-2 text-xs text-paper/40"><svg class="icon w-4 h-4" aria-hidden="true"><use href="#i-volume-2"/></svg>Sound on for the full experience</p>
+  </div>
+</div>
+
 <main>
 
   <!-- 1. OPENING -->
@@ -317,7 +334,7 @@ const esc = (t) => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': 
 $('hdr-label').textContent = `${SENDER.label} · ${SENDER.company}`;
 /* header logo: the same image the build inlined as the tab icon (logo.png) */
 const favLink = document.querySelector('link[rel="icon"]');
-if (favLink) { $('logo').src = favLink.href; $('logo').classList.remove('hidden'); }
+if (favLink) ['logo', 'w-logo'].forEach(id => { $(id).src = favLink.href; $(id).classList.remove('hidden'); });
 $('hdr-home').onclick = (e) => { e.preventDefault(); scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' }); };
 $('eyebrow').textContent = `${SENDER.label} · ${SENDER.dates}`;
 $('sub').textContent = SENDER.sub;
@@ -375,7 +392,6 @@ const io = new IntersectionObserver((es) => es.forEach(e => {
   if (e.target.id === 'stats') countUp();
   if (e.target.id === 'term') typeTerminal();
 }), { threshold: .18 });
-document.querySelectorAll('.rv, .rv-stagger, .rule').forEach(el => io.observe(el));
 /* signature */
 $('sig-text').textContent = SENDER.name;
 const sigLine = $('sig-line'), sigLen = sigLine.getTotalLength();
@@ -400,11 +416,14 @@ new IntersectionObserver((es, ob) => es.forEach(e => {
   writeSignature(); ob.disconnect();
 }), { threshold: .6 }).observe($('sig'));
 
-/* opening sequence */
-requestAnimationFrame(() => requestAnimationFrame(() => {
-  $('headline').classList.add('in');
-  ['eyebrow', 'hero-pic'].forEach(id => $(id).classList.add('in'));
-}));
+/* opening sequence: runs once the visitor steps past the welcome screen */
+function openingSequence() {
+  document.querySelectorAll('.rv, .rv-stagger, .rule').forEach(el => io.observe(el));
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    $('headline').classList.add('in');
+    ['eyebrow', 'hero-pic'].forEach(id => $(id).classList.add('in'));
+  }));
+}
 
 /* progress line */
 let ticking = false;
@@ -690,17 +709,16 @@ new IntersectionObserver((es) => es.forEach(e => {
 let rsz = 0, lastW = sky.clientWidth;
 addEventListener('resize', () => { clearTimeout(rsz); rsz = setTimeout(() => { if (sky.clientWidth !== lastW) { lastW = sky.clientWidth; buildSky(); } }, 150); });
 
-/* personal link: index.html?to=meghana (or ?to=md-shaun) scrolls to the sky with that note selected */
-(function personalLink() {
-  const to = (new URLSearchParams(location.search).get('to') || '').toLowerCase().trim();
-  if (!to) return;
-  const i = PEOPLE.findIndex(p => slug(p.name) === to || slug(p.name).startsWith(to));
-  if (i < 0) return;
+/* personal link: index.html?to=meghana (or ?to=md-shaun) greets that person and, after the welcome, scrolls to their note */
+const toParam = (new URLSearchParams(location.search).get('to') || '').toLowerCase().trim();
+const personal = toParam ? PEOPLE.findIndex(p => slug(p.name) === toParam || slug(p.name).startsWith(toParam)) : -1;
+function personalLink() {
+  if (personal < 0) return;
   setTimeout(() => {
-    select(i, false);
+    select(personal, false);
     $('org').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
-  }, 1400);
-})();
+  }, reduced ? 300 : 1400);
+}
 
 /* ---------- music: plays music/sadness-and-sorrow.mp3 (drop the piano track there, next to index.html);
    if that file is missing, falls back to a slow, sad piano synthesised with Web Audio ---------- */
@@ -768,7 +786,7 @@ function setMusic(on) {
   else { clearInterval(mTimer); if (bus) bus.gain.setTargetAtTime(0, actx.currentTime, .4); }
 }
 const isPlaying = () => (useFile ? !bgm.paused : !!actx && actx.state === 'running');
-$('music').onclick = () => { armed = false; setMusic(!musicOn); };
+$('music').onclick = () => setMusic(!musicOn);
 /* pause while the tab is hidden, pick up again when the visitor comes back */
 let resumeOnShow = false;
 document.addEventListener('visibilitychange', () => {
@@ -776,23 +794,32 @@ document.addEventListener('visibilitychange', () => {
   else if (!document.hidden && resumeOnShow) { resumeOnShow = false; setMusic(true); }
 });
 
-/* autoplay: browsers only allow sound after the visitor interacts, so we try at once and otherwise
-   start on their very first tap, click or key press anywhere on the page */
-let armed = false;
-function startOnGesture() {
-  if (!armed) return;
-  armed = false; setMusic(true);
-}
-(function autoplay() {
-  if (reduced) return;
-  setMusic(true);
-  setTimeout(() => {
-    if (isPlaying()) return;                             // allowed (e.g. the visitor has been here before)
-    setMusic(false);
-    armed = true;
-    $('music-label').textContent = 'Tap anywhere for music';
-    ['pointerdown', 'keydown', 'touchend'].forEach(ev => addEventListener(ev, startOnGesture, { once: true, passive: true }));
-  }, 400);
+/* welcome screen: its button is the click browsers require before sound, so the music starts with it */
+(function welcome() {
+  const w = $('welcome');
+  $('w-eyebrow').textContent = `${SENDER.label} · ${SENDER.dates}`;
+  $('w-title').textContent = personal >= 0 ? `Hi ${PEOPLE[personal].name}, I left a note for you.` : `Hi, it's ${SENDER.shortName}.`;
+  $('w-line').textContent = `Two years, ${PEOPLE.length} people and one last page. It's better with the sound up.`;
+  document.documentElement.style.overflow = 'hidden';
+  let done = false;
+  function enter(withMusic) {
+    if (done) return;
+    done = true;
+    if (withMusic) setMusic(true);                       // inside the click handler, so playback is allowed
+    removeEventListener('keydown', onKey);
+    document.documentElement.style.overflow = '';
+    w.style.pointerEvents = 'none';
+    w.style.opacity = '0';
+    setTimeout(() => w.remove(), reduced ? 0 : 700);
+    openingSequence();
+    personalLink();
+  }
+  function onKey(e) { if (e.key === 'Escape') enter(false); }
+  $('w-go').onclick = () => enter(true);
+  $('w-quiet').onclick = () => enter(false);
+  addEventListener('keydown', onKey);
+  if (reduced) w.classList.remove('transition-opacity');
+  $('w-go').focus({ preventScroll: true });
 })();
 </script>
 </body>
